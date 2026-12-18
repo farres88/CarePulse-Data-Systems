@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SeniorLife — CarePulse Data Systems (Plataforma Completa)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-dot">SL</div>
+      <div>
+        <div class="brand-title">Plataforma Integral SeniorLife</div>
+        <div class="brand-sub">CarePulse Data Systems · Tots els mòduls (CU-01 a CU-14 · P8–P11)</div>
+      </div>
+    </div>
+
+    <nav class="role-tabs" aria-label="Selector de rol">
+      <button class="role-btn active" data-role="tablet" onclick="switchRole('tablet')">
+        1. Tablet Gent Gran (Maria)
+      </button>
+      <button class="role-btn" data-role="family" onclick="switchRole('family')">
+        2. App Familiar (Antonio)
+      </button>
+      <button class="role-btn" data-role="doctor" onclick="switchRole('doctor')">
+        3. App Sanitària &amp; IoT (Dr. Peña)
+      </button>
+      <button class="role-btn" data-role="cfo" onclick="switchRole('cfo')">
+        4. Direcció / CFO (Eduardo)
+      </button>
+    </nav>
+
+    <div class="a11y-tools">
+      <button class="tool-btn" id="btn-textsize" onclick="toggleLargeText()" title="Augmentar mida de lletra">A+ Lletra Gran</button>
+      <button class="tool-btn" id="btn-contrast" onclick="toggleHighContrast()" title="Activar mode alt contrast WCAG AAA">Alt Contrast</button>
+      <button class="tool-btn" onclick="readCurrentView()" title="Llegir en veu alta">Llegir en veu alta</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 1. TABLET GENT GRAN ==================== -->
+    <section id="view-tablet" class="role-view active">
+      <div id="tablet-home" class="tablet-screen active">
+        <div class="greeting-bar">
+          <div>
+            <h1>Bon dia, <span id="t-user-name">Maria Garcia</span>!</h1>
+            <p class="subtitle">Tria una opció gran per començar (accions principals en menys de 10 segons)</p>
+          </div>
+          <div class="status-pill" id="t-profile-badge">Perfil Mèdic: Actiu</div>
+        </div>
+
+        <div class="giant-grid">
+          <button class="giant-tile" onclick="openTabletSub('video')">
+            <span class="tile-icon" aria-hidden="true">📹</span>
+            <span class="tile-title">Videotrucada i Xat</span>
+            <span class="tile-desc">Família, amistats, voluntaris i metge</span>
+          </button>
+          <button class="giant-tile" onclick="openTabletSub('groups')">
+            <span class="tile-icon" aria-hidden="true">👥</span>
+            <span class="tile-title">Els Meus Grups</span>
+            <span class="tile-desc">Cerca grups del barri i interessos</span>
+          </button>
+          <button class="giant-tile" onclick="openTabletSub('meds')">
+            <span class="tile-icon" aria-hidden="true">💊</span>
+            <span class="tile-title">La Meva Medicació</span>
+            <span class="tile-desc">Posologia clara i recordatoris</span>
+          </button>
+          <button class="giant-tile" onclick="openTabletSub('health')">
+            <span class="tile-icon" aria-hidden="true">❤️</span>
+            <span class="tile-title">La Meva Salut</span>
+            <span class="tile-desc">6 constants vitals, passos i registre mèdic</span>
+          </button>
+        </div>
+
+        <div class="bottom-actions">
+          <button class="action-bar-btn privacy-btn" onclick="openTabletSub('privacy')">
+            🔒 La Meva Privacitat i Qui Consulta les Dades (RGPD)
+          </button>
+          <button class="action-bar-btn sos-btn" onclick="triggerSOS()">
+            ⚠ AJUDA / SOS EMERGÈNCIA
+          </button>
+        </div>
+      </div>
+
+      <!-- Subpantalla: Medicació (CU-06 / CU-13) -->
+      <div id="tablet-meds" class="tablet-screen">
+        <div class="sub-header">
+          <button class="back-btn" onclick="openTabletSub('home')">← Tornar a l'Inici</button>
+          <h2>La Meva Medicació d'Avui (CU-06 / CU-13)</h2>
+        </div>
+        <div id="meds-list" class="card-stack"></div>
+      </div>
+
+      <!-- Subpantalla: Grups (CU-04 / CU-05) -->
+      <div id="tablet-groups" class="tablet-screen">
+        <div class="sub-header">
+          <button class="back-btn" onclick="openTabletSub('home')">← Tornar a l'Inici</button>
+          <h2>Grups d'Interès i Barri (CU-04 / CU-05)</h2>
+        </div>
+        <div class="search-row">
+          <input type="text" id="group-filter" placeholder="Cercar per barri o interès (ex. Sarrià, lectura, cuina)..." oninput="renderGroups()" />
+        </div>
+        <div id="groups-list" class="card-stack"></div>
+      </div>
+
+      <!-- Subpantalla: Videotrucada, Xarxa Social (P8) i Missatgeria Instantània (CU-02 / CU-03) -->
+      <div id="tablet-video" class="tablet-screen">
+        <div class="sub-header">
+          <button class="back-btn" onclick="openTabletSub('home')">← Tornar a l'Inici</button>
+          <h2>Xarxa Social, Videotrucada i Missatgeria (CU-02 / CU-03 / P8)</h2>
+        </div>
+        <div class="info-banner" id="xarxa-summary"></div>
+
+        <div id="videocall-room" class="panel videocall-box" style="display:none; margin-bottom:16px;">
+          <div class="sub-header" style="border-bottom-color:#38bdf8;">
+            <strong id="vc-title">Videotrucada en curs...</strong>
+            <button class="btn-danger" onclick="endVideoCall()">Penjar Trucada</button>
+          </div>
+          <p class="muted">Connexió xifrada extrem a extrem (RGPD nivell alt) · Àudio i càmera actius.</p>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <h3>La Meva Xarxa Social (P8)</h3>
+            <div id="contacts-list" class="card-stack"></div>
+            <details style="margin-top:14px;">
+              <summary style="cursor:pointer; font-weight:800; color:var(--navy);">+ Afegir persona a la xarxa (actualitza /numPersones)</summary>
+              <div class="form-grid" style="margin-top:8px;">
+                <div><label class="field-lbl">DNI</label><input type="text" id="np-dni" value="49887766K" /></div>
+                <div><label class="field-lbl">Nom</label><input type="text" id="np-nom" value="Elena Valls" /></div>
+                <div>
+                  <label class="field-lbl">Rol (P8)</label>
+                  <select id="np-rol">
+                    <option value="Amic">Amic (hobbys)</option>
+                    <option value="Familiar">Familiar (parentiu)</option>
+                    <option value="PersonalMedic">Personal Mèdic (col·legiat + tel. obligatori)</option>
+                    <option value="PersonalInfermeria">Personal Infermeria (domicili + tel.)</option>
+                  </select>
+                </div>
+                <div><label class="field-lbl">Telèfon</label><input type="text" id="np-tel" value="655443322" /></div>
+                <div><label class="field-lbl">Detall (hobbys / parentiu / col·legiat)</label><input type="text" id="np-extra" value="Jardineria, lectura" /></div>
+                <div><label class="field-lbl">Data naixement</label><input type="date" id="np-naix" value="1952-04-12" /></div>
+              </div>
+              <button class="btn-primary" style="margin-top:10px;" onclick="addNetworkPerson()">Desar a la Xarxa Social</button>
+            </details>
+          </div>
+
+          <div class="panel">
+            <h3>Missatgeria Instantània (CU-03: Text, Imatge i Veu)</h3>
+            <div id="chat-feed" class="audit-list" style="max-height:280px; overflow-y:auto; margin-bottom:10px;"></div>
+            <div class="form-grid">
+              <div>
+                <label class="field-lbl">Destinatari</label>
+                <select id="msg-dest">
+                  <option value="Antonio Garcia">Antonio Garcia (Fill)</option>
+                  <option value="Passejades Matinals Sarrià-Sant Gervasi">Grup Passejades Sarrià</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-lbl">Format</label>
+                <select id="msg-type">
+                  <option value="text">Missatge de Text</option>
+                  <option value="imatge">Fotografia</option>
+                  <option value="veu">Missatge de Veu</option>
+                </select>
+              </div>
+            </div>
+            <label class="field-lbl">Missatge</label>
+            <input type="text" id="msg-text" placeholder="Escriu aquí el missatge o descripció..." />
+            <button class="btn-primary" style="margin-top:10px;" onclick="sendChatMessage('Maria Garcia')">Enviar Missatge</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subpantalla: Salut & Registre Mèdic 4 passos (CU-01 / CU-07) -->
+      <div id="tablet-health" class="tablet-screen">
+        <div class="sub-header">
+          <button class="back-btn" onclick="openTabletSub('home')">← Tornar a l'Inici</button>
+          <h2>La Meva Salut (6 Constants) i Registre Mèdic (CU-01 / CU-07)</h2>
+        </div>
+        <div id="motivation-banner" class="info-banner"></div>
+        <div class="two-col">
+          <div class="panel">
+            <h3>Lectures del Meu Wearable (CarePulse Band S1)</h3>
+            <div id="tablet-vitals" class="metrics-mini"></div>
+          </div>
+          <div class="panel">
+            <h3>Assistent de Registre Mèdic en 4 Passos (CU-01)</h3>
+            <div class="step-pills">
+              <span class="step-pill">1. RGPD</span>
+              <span class="step-pill">2. Formulari</span>
+              <span class="step-pill">3. Medicació</span>
+              <span class="step-pill">4. Cita Trucada</span>
+            </div>
+            <label class="check-row">
+              <input type="checkbox" id="reg-rgpd" />
+              <span>Pas 1: Dono consentiment explícit (RGPD nivell alt)</span>
+            </label>
+            <label class="field-lbl" for="reg-malalties">Pas 2 i 3: Condició mèdica, historial i medicació:</label>
+            <textarea id="reg-malalties" rows="3"></textarea>
+            <label class="field-lbl" for="reg-cita">Pas 4: Tria data disponible per a videoconferència mèdica:</label>
+            <select id="reg-cita">
+              <option value="19-Dec-2026 11:00 (CET)">19-Dec-2026 · 11:00 h (Dr. Pascual Peña)</option>
+              <option value="21-Dec-2026 16:30 (CET)">21-Dec-2026 · 16:30 h (Dr. Pascual Peña)</option>
+              <option value="22-Dec-2026 10:00 (CET)">22-Dec-2026 · 10:00 h (Dr. Pascual Peña)</option>
+            </select>
+            <div class="btn-row">
+              <button class="btn-primary" onclick="saveMedicalRegister('Actiu')">Validar i Activar Seguiment</button>
+              <button class="btn-secondary" onclick="saveMedicalRegister('Pendent de validació')">Deixar Pendent (Més Proves)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subpantalla: Privacitat RGPD (CU-08) -->
+      <div id="tablet-privacy" class="tablet-screen">
+        <div class="sub-header">
+          <button class="back-btn" onclick="openTabletSub('home')">← Tornar a l'Inici</button>
+          <h2>Control de Privacitat "Anti Gran Hermano" (CU-08)</h2>
+        </div>
+        <div class="two-col">
+          <div class="panel">
+            <h3>Quines dades vull compartir ara mateix?</h3>
+            <p class="muted">Si pauses una opció, el teu familiar deixarà de veure-la a l'instant.</p>
+            <div id="privacy-toggles" class="toggle-stack"></div>
+          </div>
+          <div class="panel">
+            <h3>Qui ha consultat o modificat les teves dades?</h3>
+            <div id="tablet-audit" class="audit-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. APP FAMILIAR ==================== -->
+    <section id="view-family" class="role-view">
+      <div class="sub-header">
+        <div>
+          <h2>App Mòbil Familiar — Antonio Garcia (CU-09)</h2>
+          <p class="muted">Cada consulta verifica l'RGPD en temps real i queda registrada a l'auditoria de la Maria.</p>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn-primary" onclick="loadFamilyView()">Actualitzar Seguiment (Auditar Accés)</button>
+          <button class="btn-secondary" onclick="quickFamilyMessage()">Enviar Ànim a la Maria (Xat)</button>
+          <button class="btn-secondary" onclick="assistMedicalRegisterAsFamily()">Assistir Registre Mèdic (CU-01)</button>
+        </div>
+      </div>
+      <div id="family-status-banner"></div>
+      <div id="family-metrics-grid" class="metrics-grid"></div>
+      <div class="panel" style="margin-top: 16px;">
+        <h3>Registre d'Auditoria Recent (Transparència RGPD)</h3>
+        <div id="family-audit" class="audit-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. APP SANITÀRIA & IOT ==================== -->
+    <section id="view-doctor" class="role-view">
+      <div class="sub-header">
+        <div>
+          <h2>App Personal Sanitari — Dr. Pascual Peña (CU-01, CU-10, CU-11, P8 i P9)</h2>
+          <p class="muted">Gestió de visites (Data legacy), posologia, llindars i simulador IoT (Observer + Factory Method).</p>
+        </div>
+        <div class="status-pill" id="d-hc-badge">HC: HC-2026-0078</div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <h3>Simulador IoT en Directe (Patrons Observer + Factory)</h3>
+          <p class="muted">Dispara una lectura del wearable <strong>CarePulse Band S1</strong> per comprovar les 3 subclasses d'Alerta (P9).</p>
+
+          <div class="preset-row">
+            <button class="btn-danger" onclick="simulateIoT('Freqüència cardíaca', 138)">⚠ Pols Crític (138 bpm)</button>
+            <button class="btn-danger" onclick="simulateIoT('Saturació O2', 86)">⚠ SpO2 Crític (86%)</button>
+            <button class="btn-secondary" onclick="simulateIoT('Freqüència cardíaca', 74)">✓ Pols Normal (74 bpm)</button>
+          </div>
+
+          <div class="form-grid">
+            <div>
+              <label class="field-lbl" for="sim-const">Constant vital (6 disponibles)</label>
+              <select id="sim-const">
+                <option value="Freqüència cardíaca">Freqüència cardíaca (bpm)</option>
+                <option value="Electrocardiograma (ECG)">Electrocardiograma (ECG) (ms)</option>
+                <option value="Saturació O2">Saturació O2 (%)</option>
+                <option value="Temperatura">Temperatura (°C)</option>
+                <option value="Passos">Passos</option>
+                <option value="Son">Son (hores)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl" for="sim-val">Valor mesurat</label>
+              <input type="number" step="0.1" id="sim-val" value="112" />
+            </div>
+          </div>
+          <button class="btn-primary" style="margin-top: 10px;" onclick="simulateCustomIoT()">Enviar Lectura Wearable</button>
+
+          <h3 style="margin-top: 18px;">Alertes Generades (Urgències 112 / Metge 24h / Cuidador)</h3>
+          <div id="doctor-alerts" class="alerts-list"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Editar Llindars Wearable (CU-11) i Posologia (CU-10)</h3>
+          <div class="form-grid">
+            <div>
+              <label class="field-lbl">Constant a ajustar</label>
+              <select id="th-const">
+                <option value="Freqüència cardíaca">Freqüència cardíaca</option>
+                <option value="Electrocardiograma (ECG)">Electrocardiograma (ECG)</option>
+                <option value="Saturació O2">Saturació O2</option>
+                <option value="Temperatura">Temperatura</option>
+              </select>
+            </div>
+            <div class="form-grid">
+              <div><label class="field-lbl">Mínim</label><input type="number" step="0.1" id="th-min" value="55" /></div>
+              <div><label class="field-lbl">Màxim</label><input type="number" step="0.1" id="th-max" value="95" /></div>
+            </div>
+          </div>
+          <button class="btn-secondary" style="margin-top:8px;" onclick="updateThreshold()">Actualitzar Llindar</button>
+
+          <div id="doctor-meds-editor" style="margin-top:14px;"></div>
+
+          <h3 style="margin-top: 16px;">Registrar Nova Visita (Format Data Legacy P8)</h3>
+          <div class="form-grid">
+            <div><label class="field-lbl">Data (ISO &rarr; Adapter)</label><input type="date" id="v-data" value="2026-12-18" /></div>
+            <div>
+              <label class="field-lbl">Modalitat</label>
+              <select id="v-mod"><option value="virtual">Virtual</option><option value="presencial">Presencial</option></select>
+            </div>
+          </div>
+          <label class="field-lbl">Motiu / Tipus de visita</label>
+          <input type="text" id="v-tipus" value="Seguiment mensual de constants i ECG" />
+          <label class="field-lbl">Prescripció</label>
+          <input type="text" id="v-presc" value="Mantenir Enalapril 10 mg" />
+          <button class="btn-primary" style="margin-top: 8px;" onclick="submitVisit()">Desar Visita (Reificada P8)</button>
+
+          <h3 style="margin-top: 14px;">Historial de Visites</h3>
+          <div id="doctor-visits" class="audit-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. PANELL DIRECCIÓ / CFO (CU-14) ==================== -->
+    <section id="view-cfo" class="role-view">
+      <div class="sub-header">
+        <div>
+          <h2>Panell Direcció i Finances — Eduardo Gasch (CFO) &amp; Carla Qurban (CEO) · CU-14</h2>
+          <p class="muted">Estadístiques reals d'ús per rol, funcionalitats més usades i model de viabilitat de l'ONG.</p>
+        </div>
+        <button class="btn-primary" onclick="loadCFOAnalytics()">Actualitzar Mètriques en Directe</button>
+      </div>
+      <div id="cfo-kpis" class="metrics-grid"></div>
+      <div class="two-col" style="margin-top:16px;">
+        <div class="panel">
+          <h3>Temps d'Ús per Tipus d'Usuari</h3>
+          <div id="cfo-roles" class="card-stack"></div>
+        </div>
+        <div class="panel">
+          <h3>Funcionalitats Més Usades i Viabilitat Econòmica</h3>
+          <div id="cfo-features" class="card-stack"></div>
+          <div id="cfo-finance" class="info-banner" style="margin-top:14px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
